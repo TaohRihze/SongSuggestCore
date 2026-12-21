@@ -8,4 +8,12 @@
         public int itemsPerPage { get; set; }
     }
 
+    public class MetadataPPv3
+    {
+        public int page { get; set; }
+        public int itemsPerPage { get; set; }
+        public int totalItems { get; set; }
+        public int totalPages { get; set; }
+    }
+
 }

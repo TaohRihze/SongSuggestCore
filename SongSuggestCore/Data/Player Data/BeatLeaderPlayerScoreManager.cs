@@ -22,7 +22,7 @@ namespace PlayerScores
         public ActivePlayer ActivePlayer { get; set; }
         public SongSuggest songSuggest => ActivePlayer.songSuggest;
         private ScoreCollection scoreCollection = new ScoreCollection();
-        private List<PlayerScore> playerScores => scoreCollection.PlayerScores;
+        public List<PlayerScore> playerScores => scoreCollection.PlayerScores;
         public bool Updated { get; set; }
         public void Load()
         {
@@ -188,8 +188,8 @@ namespace PlayerScores
 
             switch (leaderboardType)
             {
-                case LeaderboardType.ScoreSaber:
-                    return ScoreSaberCurve.PP(score.Accuracy, song.starScoreSaber);
+                //case LeaderboardType.ScoreSaber:
+                //    return ScoreSaberCurve.PP(score.Accuracy, song.starScoreSaber);
                 case LeaderboardType.AccSaber:
                     return AccSaberCurve.AP(score.Accuracy, song.complexityAccSaber);
                 case LeaderboardType.BeatLeader:

@@ -22,7 +22,7 @@ namespace SongSuggestNS
         //Static Version Info based on a SemVer.
         private static int _semVerMajor = 2;
         private static int _semVerMinor = 3;
-        private static int _semVerPatch = 18;
+        private static int _semVerPatch = 21;
 
         //2.3.10: Fix crash when last suggest lists a song that has been deranked. (null reference return on the ID from SongLibrary)
         //2.3.11: Add AccSaberReloaded leaderboard sync.
@@ -33,8 +33,9 @@ namespace SongSuggestNS
         //2.3.16: Null Files.Meta handling, and added support to only update leaderboards if local version does not match song libraries update time.
         //2.3.17: On Acc Saber library update new SS/BL id's are now loaded into session, not just saved to disk. (Acc suggest works on first run now).
         //2.3.18: Had not null verified one of the Log/log writes.
-
-        //2.3.X: Include handling of modifiers for different leaderboards vs score locations
+        //2.3.19: New MS song modifier added (still needs decision on how to apply it or not).
+        //2.3.20: Temporary disabled Beat Leader pp conversions from other sources (Including local suggest), until handling of new BL PP calculation is fixed, and source is available
+        //2.3.21: Score Saber PPv3.0 Endpoint fixes, and turned off local scores for Score Saber as well.
 
         public static Version GetCoreVersion() { return new Version(_semVerMajor, _semVerMinor, _semVerPatch); }
         public static Version MinimumUIVersion() { return new Version(2, 0, 0); }
@@ -795,7 +796,7 @@ namespace SongSuggestNS
         private void RefreshBeatLeaderLeaderBoard()
         {
             //var beatLeaderPlayerList = webDownloader.GetBeatLeaderLeaderboard();
-            var beatLeaderPlayerList = webDownloader.GetBeatLeaderLeaderboard("noMods");
+            var beatLeaderPlayerList = webDownloader.GetBeatLeaderLeaderboard("noMods");//("Classic");//
 
             //Pruning of recieved data. Hopefully this is temporary and filtering can be moved to server side.
             //Removal of mismatching players

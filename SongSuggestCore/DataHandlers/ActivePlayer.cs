@@ -14,7 +14,7 @@ namespace ActivePlayerData
         public List<ScoreLocation> ActiveScoreLocations { get; set; } = new List<ScoreLocation>();
         internal SongSuggest songSuggest;
         internal string PlayerID { get; } = "-1";
-        private Dictionary<ScoreLocation, IPlayerScores> scores = new Dictionary<ScoreLocation, IPlayerScores>();
+        public Dictionary<ScoreLocation, IPlayerScores> scores = new Dictionary<ScoreLocation, IPlayerScores>();
 
         //songSuggest is used for links to which dataset to use, does not mean this is the ActivePlayer stored in that songSuggest. (e.g. 2nd players data in snipeSuggest)
         public ActivePlayer(string playerID, SongSuggest songSuggest)

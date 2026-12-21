@@ -84,6 +84,41 @@ namespace WebDownloading
             return new PlayerScoreCollection();
         }
 
+        public PlayerScoreCollectionPPv3 GetScoreSaberPlayerScoresPPv3(String playerID, String sorting, int count, int page)
+        {
+            try
+            {
+                if (errorPlayer != playerID)
+                {
+                    errorPlayer = playerID;
+                    retriesPlayerScores = 0;
+                }
+                _ScoreSaberThrottler.Call();
+                //https://scoresaber.com/api/v2/players/76561197993806676/scores?limit=20&sort=top&realmId=2&page=2
+                String scoresJSON = client.DownloadString($"https://scoresaber.com/api/v2/players/{playerID}/scores?limit={count}&sort={sorting}&realmId=2&page={page}");
+                return JsonConvert.DeserializeObject<PlayerScoreCollectionPPv3>(scoresJSON, serializerSettings);
+            }
+            catch (Exception ex)
+            {
+                //Console.WriteLine("Headers");
+                //var webResponse = (((WebException)ex).Response as HttpWebResponse);
+                //foreach (string headerName in webResponse.Headers.AllKeys)
+                //{
+                //    Console.WriteLine($"{headerName}:\n{webResponse.Headers[headerName]}\n");
+                //}
+
+                retriesPlayerScores++;
+                string path = $"https://scoresaber.com/api/v2/players/{playerID}/scores?limit={count}&sort={sorting}&realmId=2&page={page}";
+                songSuggest.log?.WriteLine($"Error on user: {playerID} page: {page}\nPath:{path}\n{ex.Message}   Attempt: {retriesPlayerScores}");
+                if (retriesPlayerScores < 10 && !ex.Message.Contains("404"))
+                {
+                    System.Threading.Thread.Sleep((int)10000);
+                    return GetScoreSaberPlayerScoresPPv3(playerID, sorting, count, page);
+                }
+            }
+            return new PlayerScoreCollectionPPv3();
+        }
+
         //Generic web puller for top players (starts page 1, page 0 and 1 gives same results)
         int errorPlayerPage = 0;
         int retriesPlayerPage = 0;

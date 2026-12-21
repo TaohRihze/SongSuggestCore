@@ -48,7 +48,8 @@ namespace PlayerScores
             while (loadedPages * scoresPerPage < records && noDuplicateFound)
             {
                 //Pages are 1 indexed, so we need to add 1 to get next unprocessed page
-                var scores = songSuggest.webDownloader.GetScoreSaberPlayerScores(ActivePlayer.PlayerID, "recent", scoresPerPage, loadedPages+1);
+                //var scores = songSuggest.webDownloader.GetScoreSaberPlayerScores(ActivePlayer.PlayerID, "recent", scoresPerPage, loadedPages+1);
+                var scores = songSuggest.webDownloader.GetScoreSaberPlayerScoresPPv3(ActivePlayer.PlayerID, "recent", scoresPerPage, loadedPages + 1);
 
                 //If something in the request fails (web access etc), we get an empty scores object, we received previous updates reverse chronological (newest first), so any received
                 //scores on previous pages (loaded pages > 0) may leave a gap of scores (any new scores on this page), and we have to reset the refresh time before returning.
@@ -62,7 +63,7 @@ namespace PlayerScores
                 }
 
                 //Process each found record.
-                foreach (var record in scores.playerScores)
+                foreach (var record in scores.data)
                 {
                     Song song = ((ScoreSaberID)$"{record.leaderboard.id}").GetSong();
 
@@ -85,7 +86,7 @@ namespace PlayerScores
                     }
                     
                     //Only update if it is a new score, else exit the loop
-                    if (playerScore.TimeSet == record.score.timeSet)
+                    if (playerScore.TimeSet == record.score.createdAt)
                     {
                         noDuplicateFound = false;
                         break;
@@ -95,18 +96,19 @@ namespace PlayerScores
                     record.leaderboard.maxScore = ManualData.SongMaxScore($"{record.leaderboard.id}", record.leaderboard.maxScore);
 
                     //Update records data
-                    playerScore.TimeSet = record.score.timeSet;
+                    playerScore.TimeSet = record.score.createdAt;
                     playerScore.RatedScore = record.score.pp;
-                    playerScore.Accuracy = (double)record.score.baseScore / record.leaderboard.maxScore;
-                    playerScore.SourcePlays = record.leaderboard.plays;
+                    playerScore.Accuracy = record.score.accuracy;//(double)record.score.baseScore / record.leaderboard.maxScore;
+                    playerScore.SourcePlays = record.leaderboard.totalScores;
                     playerScore.SourceRank = record.score.rank;
-                    playerScore.Modifiers = record.score.modifiers;
+                    //playerScore.Modifiers = record.score.mods;
+                    playerScore.Modifiers = record.score.mods != null ? string.Join(",", record.score.mods) : "";
                     Updated = true;
                 }
 
                 //Update status
                 loadedPages = scores.metadata.page;
-                records = scores.metadata.total;
+                records = scores.metadata.totalItems;
                 songSuggest.log?.WriteLine($"ScoreSaber Completed Pages: {loadedPages}/{(records - 1) / scoresPerPage + 1}");
                 songSuggest.status = $"ScoreSaber Completed Pages: {loadedPages}/{(records - 1) / scoresPerPage + 1}";
             }
@@ -182,8 +184,8 @@ namespace PlayerScores
                     return score.RatedScore;
                 case LeaderboardType.AccSaber:
                     return AccSaberCurve.AP(score.Accuracy, song.complexityAccSaber);
-                case LeaderboardType.BeatLeader:
-                    return BeatLeaderCurve.PP(score.Accuracy, song);
+                //case LeaderboardType.BeatLeader:
+                //    return BeatLeaderCurve.PP(score.Accuracy, song);
                 case LeaderboardType.AutoBalancer:
                     return AutoBalancerCurve.PP(score.Accuracy, song.complexityAutoBalancer);
                 default:

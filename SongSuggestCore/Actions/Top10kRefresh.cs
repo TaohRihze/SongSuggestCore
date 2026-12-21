@@ -96,14 +96,15 @@ namespace Actions
                 };
 
                 //Lets grab the top 30 scores of that player and get them added
-                PlayerScoreCollection playerScoreCollection = webDownloader.GetScoreSaberPlayerScores(currentPlayer.id, "top", 30, 1);
+                //PlayerScoreCollection playerScoreCollection = webDownloader.GetScoreSaberPlayerScores(currentPlayer.id, "top", 30, 1);
+                PlayerScoreCollectionPPv3 playerScoreCollection = webDownloader.GetScoreSaberPlayerScoresPPv3(currentPlayer.id, "top", 30, 1);
 
                 //***These failed a few times, lets try this again, and if it fails once more, log this failure***
-                if (playerScoreCollection.playerScores == null)
+                if (playerScoreCollection.data == null)
                 {
                     songSuggest.log?.WriteLine($"Player ID: {currentPlayer.id} failed to download. Page: {candidatePage}");
-                    playerScoreCollection = webDownloader.GetScoreSaberPlayerScores(currentPlayer.id, "top", 30, 1);
-                    if (playerScoreCollection.playerScores == null) songSuggest.log?.WriteLine("Failed Again!");
+                    playerScoreCollection = webDownloader.GetScoreSaberPlayerScoresPPv3(currentPlayer.id, "top", 30, 1);
+                    if (playerScoreCollection.data == null) songSuggest.log?.WriteLine("Failed Again!");
                     continue;
                 }
 
@@ -114,18 +115,18 @@ namespace Actions
                 DateTime newestScore = DateTime.MinValue;
 
                 //Converts the leaderboard scores to normal top10k scores
-                foreach (PlayerScore score in playerScoreCollection.playerScores)
+                foreach (PlayerScorePPv3 score in playerScoreCollection.data)
                 {
-                    if (score.leaderboard.ranked)
+                    if (score.leaderboard.realm.leaderboardStatus.ToUpperInvariant() == "RANKED")
                     {
                         songLibrary.UpsertSong(score.leaderboard);
                         Top10kScore tmpScore = new Top10kScore();
-                        tmpScore.songID = score.leaderboard.id + "";
+                        +tmpScore.songID = score.leaderboard.id + "";
                         tmpScore.pp = score.score.pp;
 
                         top30score.Add(tmpScore);
 
-                        if (score.score.timeSet > newestScore) newestScore = score.score.timeSet;
+                        if (score.score.createdAt > newestScore) newestScore = score.score.createdAt;
                     }
                 }
 
@@ -250,14 +251,14 @@ namespace Actions
                 };
 
                 //Lets grab the top 30 scores of that player and get them added
-                PlayerScoreCollection playerScoreCollection = webDownloader.GetScoreSaberPlayerScores(currentPlayer.id, "top", 30, 1);
+                PlayerScoreCollectionPPv3 playerScoreCollection = webDownloader.GetScoreSaberPlayerScoresPPv3(currentPlayer.id, "top", 30, 1);
 
                 //***These failed a few times, lets try this again, and if it fails once more, log this failure***
-                if (playerScoreCollection.playerScores == null)
+                if (playerScoreCollection.data == null)
                 {
                     songSuggest.log?.WriteLine($"Player ID: {currentPlayer.id} failed to download. Page: {candidatePage}");
-                    playerScoreCollection = webDownloader.GetScoreSaberPlayerScores(currentPlayer.id, "top", 30, 1);
-                    if (playerScoreCollection.playerScores == null) songSuggest.log?.WriteLine("Failed Again!");
+                    playerScoreCollection = webDownloader.GetScoreSaberPlayerScoresPPv3(currentPlayer.id, "top", 30, 1);
+                    if (playerScoreCollection.data == null) songSuggest.log?.WriteLine("Failed Again!");
                     continue;
                 }
 
@@ -266,9 +267,9 @@ namespace Actions
 
                 DateTime newestScore = DateTime.MinValue;
 
-                foreach (PlayerScore score in playerScoreCollection.playerScores)
+                foreach (PlayerScorePPv3 score in playerScoreCollection.data)
                 {
-                    if (score.leaderboard.ranked)
+                    if (score.leaderboard.realm.leaderboardStatus.ToUpperInvariant() == "RANKED")
                     {
                         songLibrary.UpsertSong(score.leaderboard);
                         Top10kScore tmpScore = new Top10kScore();
@@ -277,12 +278,12 @@ namespace Actions
 
 
                         score.acc = 1.0f * score.score.modifiedScore / score.leaderboard.maxScore;
-                        float rankPercentile = score.score.rank/score.leaderboard.plays;
+                        float rankPercentile = score.score.rank/score.leaderboard.totalScores;
 
                         (float, Top10kScore) item = (score.acc, tmpScore);
                         accList.Add(item);
 
-                        if (score.score.timeSet > newestScore) newestScore = score.score.timeSet;
+                        if (score.score.createdAt > newestScore) newestScore = score.score.createdAt;
                     }
                 }
 

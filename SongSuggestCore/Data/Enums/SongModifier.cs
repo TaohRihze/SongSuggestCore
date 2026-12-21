@@ -2,6 +2,7 @@
 
 namespace SongSuggestNS
 {
+    //Reminder: Add new values to PlayerScore ModifierParser()
     [Flags]
     public enum SongModifier
     {
@@ -27,5 +28,6 @@ namespace SongSuggestNS
         //Beat Leader Specific.
         OD = 16777216, //Old Dots
         OP = 33554432, //Over Platform
+        MS = 67108864, //Middle Skip (No impact yet, but recorded)
     }
 }

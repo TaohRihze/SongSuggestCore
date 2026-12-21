@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 
 namespace ScoreSabersJson
 {
@@ -21,4 +22,23 @@ namespace ScoreSabersJson
         public DateTime timeSet { get; set; }
         public bool hasReplay { get; set; }
     }
+
+    public class ScorePPv3
+    {
+        public long id { get; set; }
+        public int rank { get; set; }
+        public int unmodifiedScore { get; set; }
+        public int modifiedScore { get; set; }
+        public float accuracy { get; set; }
+        public float pp { get; set; }
+        public float weight { get; set; }
+        public List<string> mods { get; set; }
+        public int badCuts { get; set; }
+        public int missedNotes { get; set; }
+        public int maxCombo { get; set; }
+        public bool fullCombo { get; set; }
+        public bool hasReplay { get; set; }
+        public DateTime createdAt { get; set; }
+    }
+
 }

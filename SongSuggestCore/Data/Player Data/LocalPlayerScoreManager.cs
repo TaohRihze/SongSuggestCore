@@ -127,12 +127,12 @@ namespace PlayerScores
 
             switch (leaderboardType)
             {
-                case LeaderboardType.ScoreSaber:
-                    return ScoreSaberCurve.PP(score.Accuracy, song.starScoreSaber);
+                //case LeaderboardType.ScoreSaber:
+                //    return ScoreSaberCurve.PP(score.Accuracy, song.starScoreSaber);
                 case LeaderboardType.AccSaber:
                     return AccSaberCurve.AP(score.Accuracy, song.complexityAccSaber);
-                case LeaderboardType.BeatLeader:
-                    return BeatLeaderCurve.PP(score.Accuracy, song);
+                //case LeaderboardType.BeatLeader:
+                //    return BeatLeaderCurve.PP(score.Accuracy, song);
                 case LeaderboardType.AutoBalancer:
                     return AutoBalancerCurve.PP(score.Accuracy, song.complexityAutoBalancer);
                 default:

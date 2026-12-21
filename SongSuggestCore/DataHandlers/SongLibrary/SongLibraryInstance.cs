@@ -127,6 +127,7 @@ namespace SongLibraryNS
         }
 
         //Adds a song via ScoreSaber LeaderboardInfo json object
+        [Obsolete("Use LeaderboardInfoPPv3")]
         public SongID UpsertSong(LeaderboardInfo song)
         {
             //ScoreSaber prefix with Solo mode so we have to remove it.
@@ -162,11 +163,47 @@ namespace SongLibraryNS
             return songID;
         }
 
-        //Adds a song via ScoreSaber PlayerScore json object (We just pass the Leaderboard on)
-        public SongID UpsertSong(PlayerScore song)
+        //Adds a song via ScoreSaber PPv3 LeaderboardInfo json object
+        public SongID UpsertSong(LeaderboardInfoPPv3 song)
         {
-            return UpsertSong(song.leaderboard);
+            //ScoreSaber prefix with Solo mode so we have to remove it.
+            string characteristic = song.difficulty.gameMode.Substring(4);
+            string difc = Song.GetDifficultyText($"{song.difficulty.difficulty}");
+            string hash = song.map.hash.ToUpperInvariant();
+
+            ////Get or Create Song
+            var songID = UpsertSong(characteristic, difc, hash);
+            var internalSong = songID.GetSong();
+
+            //Update the scoresaber specific values
+            internalSong.scoreSaberID = $"{song.id}";
+            internalSong.name = song.map.songName;
+
+            if (song.realm.leaderboardStatus.ToUpperInvariant() == "RANKED")
+            {
+                AddSongCategory(internalSong, SongCategory.ScoreSaber);
+                internalSong.starScoreSaber = song.realm.stars;
+            }
+            else
+            {
+                RemoveSongCategory(internalSong, SongCategory.ScoreSaber);
+                internalSong.starScoreSaber = 0;
+            }
+
+            //Note we updated a song, so we can save Library if needed.
+            Updated = true;
+
+            //We updated the song, so now we must update its links.
+            SetLibraryLink(internalSong);
+
+            return songID;
         }
+
+        ////Adds a song via ScoreSaber PlayerScore json object (We just pass the Leaderboard on)
+        //public SongID UpsertSong(PlayerScore song)
+        //{
+        //    return UpsertSong(song.leaderboard);
+        //}
         #endregion
 
         #region GetSongDetails (future work to avoid direct manipulation of the Songs (as format may be changed between versions))

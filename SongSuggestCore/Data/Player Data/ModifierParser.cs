@@ -28,6 +28,7 @@ namespace PlayerScores
                     case "NA": modifiers |= SongModifier.NA; break;
                     case "OD": modifiers |= SongModifier.OD; break;
                     case "OP": modifiers |= SongModifier.OP; break;
+                    case "MS": modifiers |= SongModifier.MS; break;
                     case "": break;
                     default: SongSuggest.Log?.WriteLine($"Unknown modifier: '{part}'"); break;
                 }
